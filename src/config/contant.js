@@ -40,3 +40,45 @@ export const LEAD_SOURCES = Object.freeze({
 });
 
 export const LEAD_SOURCE_VALUES = Object.freeze(Object.values(LEAD_SOURCES));
+
+// Application Category
+export const APPLICANT_CATEGORIES = Object.freeze({
+  GENERAL: "general",
+  OBC: "obc",
+  SC: "sc",
+  ST: "st",
+  EWS: "ews",
+  OTHER: "other",
+});
+
+export const APPLICANT_CATEGORY_VALUES = Object.freeze(
+  Object.values(APPLICANT_CATEGORIES),
+);
+
+// Application Status
+export const APPLICATION_STATUSES = Object.freeze({
+  DRAFT: "draft",
+  SUBMITTED: "submitted",
+  UNDER_VERIFICATION: "under_verification",
+  VERIFIED: "verified",
+  REJECTED: "rejected",
+  SEAT_BOOKED: "seat_booked",
+  REGISTERED: "registered",
+  HANDED_OVER: "handed_over",
+});
+
+export const APPLICATION_STATUS_VALUES = Object.freeze(
+  Object.values(APPLICATION_STATUSES),
+);
+
+// Eligibility Status
+export const ELIGIBILITY_STATUSES = Object.freeze({
+  PENDING: "pending",
+  ELIGIBLE: "eligible",
+  INELIGIBLE: "ineligible",
+  WAIVED_REVIEW: "waived_review",
+});
+
+export const ELIGIBILITY_STATUS_VALUES = Object.freeze(
+  Object.values(ELIGIBILITY_STATUSES),
+);
