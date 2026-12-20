@@ -158,3 +158,47 @@ export const REGISTRATION_STATUSES = Object.freeze({
 export const REGISTRATION_STATUS_VALUES = Object.freeze(
   Object.values(REGISTRATION_STATUSES),
 );
+
+// Handover Status
+export const HANDOVER_STATUSES = Object.freeze({
+  INITIATED: "initiated",
+  IN_TRANSIT: "in_transit",
+  ACKNOWLEDGED: "acknowledged",
+  DISPUTED: "disputed",
+});
+
+export const HANDOVER_STATUS_VALUES = Object.freeze(
+  Object.values(HANDOVER_STATUSES),
+);
+
+// Handover Modes
+export const HANDOVER_MODES = Object.freeze({
+  DIGITAL: "digital",
+  PHYSICAL: "physical",
+  HYBRID: "hybrid",
+});
+
+export const HANDOVER_MODE_VALUES = Object.freeze(
+  Object.values(HANDOVER_MODES),
+);
+
+// Audit Actions
+export const AUDIT_ACTIONS = Object.freeze({
+  AUTH_LOGIN: "auth_login",
+  AUTH_REFRESH: "auth_refresh",
+  STAFF_CREATED: "staff_created",
+  ROLE_UPDATED: "role_updated",
+  STAGE_CHANGED: "stage_changed",
+  APPLICATION_CREATED: "application_created",
+  ELIGIBILITY_CHECKED: "eligibility_checked",
+  DOCUMENT_UPLOADED: "document_uploaded",
+  DOCUMENT_VERIFIED: "document_verified",
+  FEE_RECORDED: "fee_recorded",
+  FEE_VERIFIED: "fee_verified",
+  REGISTRATION_FINALIZED: "registration_finalized",
+  RECORD_LOCKED: "record_locked",
+  HANDOVER_INITIATED: "handover_initiated",
+  HANDOVER_ACKNOWLEDGED: "handover_acknowledged",
+});
+
+export const AUDIT_ACTION_VALUES = Object.freeze(Object.values(AUDIT_ACTIONS));
