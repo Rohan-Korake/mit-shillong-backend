@@ -82,3 +82,32 @@ export const ELIGIBILITY_STATUSES = Object.freeze({
 export const ELIGIBILITY_STATUS_VALUES = Object.freeze(
   Object.values(ELIGIBILITY_STATUSES),
 );
+
+// Document Types
+export const DOCUMENT_TYPES = Object.freeze({
+  TWELFTH_MARKSHEET: "twelfth_marksheet",
+  TENTH_MARKSHEET: "tenth_marksheet",
+  TRANSFER_CERTIFICATE: "transfer_certificate",
+  MIGRATION_CERTIFICATE: "migration_certificate",
+  CATEGORY_CERTIFICATE: "category_certificate",
+  ENTRANCE_SCORECARD: "entrance_scorecard",
+  PHOTO_ID: "photo_id",
+  PASSPORT_PHOTO: "passport_photo",
+  OTHER: "other",
+});
+
+export const DOCUMENT_TYPE_VALUES = Object.freeze(
+  Object.values(DOCUMENT_TYPES),
+);
+
+// Document Verification Status
+export const DOCUMENT_VERIFICATION_STATUSES = Object.freeze({
+  PENDING: "pending",
+  VERIFIED: "verified",
+  REJECTED: "rejected",
+  REUPLOAD_REQUIRED: "reupload_required",
+});
+
+export const DOCUMENT_VERIFICATION_STATUS_VALUES = Object.freeze(
+  Object.values(DOCUMENT_VERIFICATION_STATUSES),
+);
