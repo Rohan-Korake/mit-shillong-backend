@@ -111,3 +111,50 @@ export const DOCUMENT_VERIFICATION_STATUSES = Object.freeze({
 export const DOCUMENT_VERIFICATION_STATUS_VALUES = Object.freeze(
   Object.values(DOCUMENT_VERIFICATION_STATUSES),
 );
+
+// Fees Type
+export const FEE_TYPES = Object.freeze({
+  PROSPECTUS: "prospectus",
+  ADMISSION: "admission",
+  SEMESTER: "semester",
+  CAUTION_DEPOSIT: "caution_deposit",
+  OTHER: "other",
+});
+
+export const FEE_TYPE_VALUES = Object.freeze(Object.values(FEE_TYPES));
+
+// Payment Mode
+export const PAYMENT_MODES = Object.freeze({
+  UPI: "upi",
+  CARD: "card",
+  NET_BANKING: "net_banking",
+  BANK_TRANSFER: "bank_transfer",
+  DD: "demand_draft",
+  CASH: "cash",
+});
+
+export const PAYMENT_MODE_VALUES = Object.freeze(Object.values(PAYMENT_MODES));
+
+// Payment Status
+export const PAYMENT_STATUSES = Object.freeze({
+  PENDING: "pending",
+  VERIFIED: "verified",
+  FAILED: "failed",
+  REFUNDED: "refunded",
+});
+
+export const PAYMENT_STATUS_VALUES = Object.freeze(
+  Object.values(PAYMENT_STATUSES),
+);
+
+// Registration Status
+export const REGISTRATION_STATUSES = Object.freeze({
+  PENDING_LOCK: "pending_lock",
+  REGISTERED: "registered",
+  LOCKED: "locked",
+  CANCELLED: "cancelled",
+});
+
+export const REGISTRATION_STATUS_VALUES = Object.freeze(
+  Object.values(REGISTRATION_STATUSES),
+);
