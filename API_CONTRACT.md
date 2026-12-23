@@ -18,6 +18,30 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 <summary>Status codes & example error response</summary>
 
 - `201` Created — account created, verification email queued
-- `400` Bad Request — missing/invalid fields
+- `400` Bad Request — Missing/Invalid fields
 - `409` Conflict — duplicate email or username
 - `500` Internal Server Error — unhandled failure
+</details>
+
+### `POST auth/login`
+
+**Request Body:**
+
+```json
+{
+  "email": "testuser@example.com",
+  "password": "TestPass123"
+}
+```
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Login successful
+- `400` Bad Request — Missing fields
+- `401` Unauthorized — Invalid credentials
+- `403` Forbidden — Account is deactivated
+- `403` Forbidden — Email not verified (data: { requiresEmailVerification: true })
+- `429` Too Many Requests — Rate limit exceeded
+- `500` Internal Server Error — Unhandled failur
+</details>

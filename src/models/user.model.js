@@ -92,6 +92,12 @@ userSchema.pre("save", async function () {
   this.password = await bcrypt.hash(this.password, rounds);
 });
 
+// Compare plain-text password against stored hash during login
+userSchema.methods.isPasswordCorrect = async function (password) {
+  if (!this.password) return false;
+  return bcrypt.compare(password, this.password);
+};
+
 // Generate Access Token using methods
 userSchema.methods.generateAccessToken = function () {
   return jwt.sign(

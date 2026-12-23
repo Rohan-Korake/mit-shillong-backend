@@ -5,6 +5,7 @@ import { apiResponse } from "../utils/apiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendEmail } from "../services/email.service.js";
 import emailVerificationTemplate from "../utils/templates/emailVerification.js";
+import { use } from "react";
 
 const EMAIL_VERIFICATION_EXPIRY_MS = 24 * 60 * 60 * 1000;
 
@@ -38,7 +39,7 @@ const generateAccessAndRefreshToken = async (userId) => {
   }
 };
 
-// Register a new user and send a 24-hour email verification link
+// Register User Controller
 const registerUser = asyncHandler(async (req, res) => {
   const email = String(req.body.email || "")
     .trim()
@@ -107,4 +108,81 @@ const registerUser = asyncHandler(async (req, res) => {
     );
 });
 
-export { generateAccessAndRefreshToken, registerUser };
+// Login User Controller
+const loginUser = asyncHandler(async (rer, res) => {
+  const email = String(req.body.email || "")
+    .trim()
+    .toLowerCase();
+  const password = String(req.body.password || "");
+
+  if (!email || !password) {
+    return res
+      .status(400)
+      .json(new apiResponse(400, {}, "Email and password are required"));
+  }
+
+  const user = await User.findOne({ email }).select("+password");
+  if (!user) {
+    return res
+      .status(401)
+      .json(new apiResponse(401, {}, "Invalid credentials"));
+  }
+
+  if (user.isActive == false) {
+    return res
+      .status(403)
+      .json(new apiResponse(403, {}, "Account is deactivated"));
+  }
+
+  // Check Password is valid or not
+  const isPasswordValid = await user.isPasswordCorrect(password);
+  if (!isPasswordValid) {
+    return res
+      .status(401)
+      .json(new apiResponse(401, {}, "Invalid credentials"));
+  }
+
+  if (user.isActive == false) {
+    return res
+      .status(403)
+      .json(
+        new apiResponse(
+          403,
+          { requiresEmailVerification: true },
+          "Email not verified. Check your inbox or request a new verification link.",
+        ),
+      );
+  }
+
+  const accessToken = user.generateAccessToken();
+  const refreshToken = user.generateRefreshToken();
+
+  user.refreshToken = hashToken(refreshToken);
+  await user.save({ validateBeforeSave: false });
+
+  const loggedInUser = await User.findById(user._id).select(
+    "-password -refreshToken -emailVerificationToken -emailVerificationTokenExpiry -forgotPasswordToken -forgotPasswordTokenExpiry",
+  );
+
+  const isProd = process.env.NODE_ENV === "production";
+  const cookieBase = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: "lax",
+  };
+
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, {
+      ...cookieBase,
+      maxAge: 15 * 60 * 1000,
+    })
+    .cookie("refreshToken", refreshToken, {
+      ...cookieBase,
+      path: "/api/v1/auth/refresh",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    })
+    .json(new apiResponse(200, { user: loggedInUser }, "Login successful"));
+});
+
+export { generateAccessAndRefreshToken, registerUser, loginUser };
