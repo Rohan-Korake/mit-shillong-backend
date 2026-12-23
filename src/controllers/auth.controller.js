@@ -5,7 +5,6 @@ import { apiResponse } from "../utils/apiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendEmail } from "../services/email.service.js";
 import emailVerificationTemplate from "../utils/templates/emailVerification.js";
-import { use } from "react";
 
 const EMAIL_VERIFICATION_EXPIRY_MS = 24 * 60 * 60 * 1000;
 
@@ -185,4 +184,113 @@ const loginUser = asyncHandler(async (rer, res) => {
     .json(new apiResponse(200, { user: loggedInUser }, "Login successful"));
 });
 
-export { generateAccessAndRefreshToken, registerUser, loginUser };
+// Verify Email Controller
+const verifyEmail = asyncHandler(async (req, res) => {
+  const rawToken = String(
+    req.body?.verificationToken || req.body?.token || req.query?.token || "",
+  ).trim();
+
+  if (!rawToken) {
+    return res
+      .status(400)
+      .json(new apiResponse(400, {}, "Verification token is required"));
+  }
+
+  const hashedToken = hashToken(rawToken);
+
+  // Match the hashed token and confirm it has not expired
+  const user = await User.findOne({
+    emailVerificationToken: hashedToken,
+    emailVerificationExpiry: { $gt: new Date() },
+  }).select("+emailVerificationToken");
+
+  if (!user) {
+    return res
+      .status(401)
+      .json(new apiResponse(401, {}, "Invalid or expired verification token"));
+  }
+
+  user.isEmailVerified = true;
+  user.emailVerificationToken = undefined;
+  user.emailVerificationExpiry = undefined;
+
+  // Skip unrelated schema validations
+  await user.save({ validateBeforeSave: false });
+
+  return res
+    .status(200)
+    .json(new apiResponse(200, {}, "Email verified successfully"));
+});
+
+// Resend Verifitcation Email Controller
+const resendVerificationEmail = asyncHandler(async (req, res) => {
+  const email = String(req.body?.email || "")
+    .trim()
+    .toLowerCase();
+
+  if (!email) {
+    return res.status(400).json(new apiResponse(400, {}, "Email is required"));
+  }
+
+  const genericMessage =
+    "If an unverified account exists for this email, a verification link has been sent.";
+
+  const user = await User.findOne({ email }).select(
+    "+emailVerificationToken +emailVerificationExpiry",
+  );
+
+  if (!user || user.isEmailVerified || user.isActive == false) {
+    return res.status(200).json(new apiResponse(200, {}, genericMessage));
+  }
+
+  // Generate New Token
+  const { unHashedToken, hashedToken, tokenExpiry } =
+    user.generateTemporaryToken(EMAIL_VERIFICATION_EXPIRY_MS);
+
+  user.emailVerificationToken = hashedToken;
+  user.emailVerificationTokenExpiry = tokenExpiry;
+  await user.save({ validateBeforeSave: false });
+
+  const baseVerifyUrl = String(process.env.VERIFY_EMAIL_URL || "").trim();
+  const verificationUrl = `${baseVerifyUrl}?token=${encodeURIComponent(unHashedToken)}&email=${encodeURIComponent(user.email)}`;
+
+  const mailContent = emailVerificationTemplate({
+    recipientName: user.username,
+    verificationUrl,
+    expiryHours: 24,
+  });
+
+  try {
+    await sendEmail({
+      email: user.email,
+      subject: mailContent.subject,
+      text: mailContent.text,
+      html: mailContent.html,
+    });
+  } catch (error) {
+    // Log internally, but avoid leaking SMTP/provider details to the client
+    console.error(
+      "Failed to send verification email:",
+      error?.message || error,
+    );
+    return res
+      .status(503)
+      .json(
+        new apiResponse(
+          503,
+          {},
+          "Unable to send verification email right now. Please try again later.",
+        ),
+      );
+  }
+
+  return res.status(200).json(new apiResponse(200, {}, genericMessage));
+});
+
+export {
+  generateAccessAndRefreshToken,
+  registerUser,
+  loginUser,
+  verifyEmail,
+  resendVerificationEmail,
+};

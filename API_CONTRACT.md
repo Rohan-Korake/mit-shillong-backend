@@ -45,3 +45,40 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `429` Too Many Requests — Rate limit exceeded
 - `500` Internal Server Error — Unhandled failur
 </details>
+
+### `POST auth/verify-email`
+
+**Request Body:**
+
+```json
+{
+  "verificationToken:": "EMAIL_VERIFICATION_TOKEN"
+}
+```
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Email verification successful
+- `400` Bad Request — Missing fields
+- `401` Unauthorized — Invalid/expired token
+- `500` Internal Server Error — Unhandled failur
+</details>
+
+### `POST auth/resend-email`
+
+**Request Body:**
+
+```json
+{
+  "email": "testuser@example.com"
+}
+```
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Verification Email sent successfully
+- `400` Bad Request — Missing fields
+- `503` Internal Server Error — Unhandled failur
+</details>
