@@ -1,5 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import {
+  DOCUMENT_STORAGE_PROVIDERS,
+  DOCUMENT_STORAGE_PROVIDER_VALUES,
   DOCUMENT_TYPE_VALUES,
   DOCUMENT_VERIFICATION_STATUSES,
   DOCUMENT_VERIFICATION_STATUS_VALUES,
@@ -29,10 +31,9 @@ const documentSchema = new Schema(
       originalName: { type: String, required: true, trim: true },
       storageProvider: {
         type: String,
-        enum: ["local_private", "imagekit", "s3"],
-        default: "local_private",
+        enum: DOCUMENT_STORAGE_PROVIDER_VALUES,
+        default: DOCUMENT_STORAGE_PROVIDERS.LOCAL_PRIVATE,
       },
-      // Non-guessable key/path outside public web root (never expose directly)
       storageKey: { type: String, required: true, trim: true },
       mimeType: { type: String, required: true, trim: true },
       sizeBytes: { type: Number, required: true, min: 1 },
