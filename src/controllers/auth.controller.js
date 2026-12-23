@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { User } from "../models/user.model.js";
 import { apiError } from "../utils/apiError.js";
-import { apiResponse } from "../utils/apiResponse.js";
+import { apiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendEmail } from "../services/email.service.js";
 import emailVerificationTemplate from "../utils/templates/emailVerification.js";
@@ -49,7 +49,11 @@ const registerUser = asyncHandler(async (req, res) => {
   const password = String(req.body.password || "");
 
   if (!email || !username || !password) {
-    throw new apiError(400, "Email, username, and password are required");
+    return res
+      .status(400)
+      .json(
+        new apiResponse(400, {}, "Email, username, and password are required"),
+      );
   }
 
   const existedUser = await User.findOne({
@@ -287,10 +291,91 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
   return res.status(200).json(new apiResponse(200, {}, genericMessage));
 });
 
+// Refresh Access Token Controller
+const refreshAccessToken = asyncHandler(async (req, res) => {
+  const incomingRefreshToken =
+    req.cookies?.refreshToken || req.body?.refreshToken;
+
+  if (!incomingRefreshToken) {
+    return res
+      .status(401)
+      .json(new apiResponse(401, {}, "Refresh token is required"));
+  }
+
+  const secret = process.env.REFRESH_TOKEN_SECRET;
+  if (!secret) {
+    return res
+      .status(500)
+      .json(new apiResponse(500, {}, "Refresh token secret is not configured"));
+  }
+
+  let decodedToken;
+  try {
+    decodedToken = jwt.verify(incomingRefreshToken, secret);
+  } catch (error) {
+    if (error.name === "TokenExpiredError") {
+      throw new apiError(401, "Refresh token has expired");
+    }
+    throw new apiError(401, "Invalid refresh token");
+  }
+  // Fetch user and explicitly include refreshToken in case schema uses select: false
+  const user = await User.findById(decodedToken?._id).select("+refreshToken");
+  if (!user) {
+    throw new apiError(401, "Invalid refresh token");
+  }
+
+  // Block deactivated accounts from rotating sessions
+  if (user.isActive === false) {
+    throw new apiError(403, "Account is deactivated");
+  }
+
+  // Reject reused, rotated, or logged-out refresh tokens (constant-time comparison)
+  const incomingHash = hashToken(incomingRefreshToken);
+  const storedHash = String(user.refreshToken || "");
+  const isTokenValid =
+    storedHash.length === incomingHash.length &&
+    crypto.timingSafeEqual(Buffer.from(storedHash), Buffer.from(incomingHash));
+
+  if (!isTokenValid) {
+    throw new apiError(401, "Refresh token has been revoked");
+  }
+
+  // Rotate both tokens and persist the new SHA-256 refreshToken hash in DB
+  const { accessToken, refreshToken: newRefreshToken } =
+    await generateAccessAndRefreshToken(user._id);
+
+  const isProd = process.env.NODE_ENV === "production";
+  const baseCookieOptions = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: "lax",
+  };
+
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, {
+      ...baseCookieOptions,
+      maxAge: 15 * 60 * 1000,
+    })
+    .cookie("refreshToken", newRefreshToken, {
+      ...baseCookieOptions,
+      path: "/api/v1/auth/refresh",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    })
+    .json(
+      new apiResponse(
+        200,
+        { accessToken, refreshToken: newRefreshToken },
+        "Access token refreshed",
+      ),
+    );
+});
+
 export {
   generateAccessAndRefreshToken,
   registerUser,
   loginUser,
   verifyEmail,
   resendVerificationEmail,
+  refreshAccessToken,
 };

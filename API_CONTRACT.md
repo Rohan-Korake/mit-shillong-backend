@@ -43,7 +43,7 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `403` Forbidden — Account is deactivated
 - `403` Forbidden — Email not verified (data: { requiresEmailVerification: true })
 - `429` Too Many Requests — Rate limit exceeded
-- `500` Internal Server Error — Unhandled failur
+- `500` Internal Server Error — Unhandled failure
 </details>
 
 ### `POST auth/verify-email`
@@ -62,7 +62,7 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `200` OK — Email verification successful
 - `400` Bad Request — Missing fields
 - `401` Unauthorized — Invalid/expired token
-- `500` Internal Server Error — Unhandled failur
+- `500` Internal Server Error — Unhandled failure
 </details>
 
 ### `POST auth/resend-email`
@@ -80,5 +80,23 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 
 - `200` OK — Verification Email sent successfully
 - `400` Bad Request — Missing fields
-- `503` Internal Server Error — Unhandled failur
+- `503` Internal Server Error — Unhandled failure
+</details>
+
+### `POST auth/refresh-token`
+
+**Request Body:**
+
+```json
+{
+  "refreshToken": "your_refresh_token"
+}
+```
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Access token refreshed successfully
+- `401` Bad Request — Missing fields
+- `500` Internal Server Error — Refresh token secret is not configured
 </details>
