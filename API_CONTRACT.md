@@ -2,6 +2,8 @@
 
 Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 
+## Authenntication Routes `(auth/)`
+
 ### `POST auth/register`
 
 **Request Body:**
@@ -99,4 +101,22 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `200` OK — Access token refreshed successfully
 - `401` Bad Request — Missing fields
 - `500` Internal Server Error — Refresh token secret is not configured
+</details>
+
+### `POST auth/forgot-password`
+
+**Request Body:**
+
+```json
+{
+  "email": "testuser@example.com"
+}
+```
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Access token refreshed successfully
+- `400` Bad Request — Missing fields
+- `500` Internal Server Error
 </details>

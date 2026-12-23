@@ -7,6 +7,7 @@ import { sendEmail } from "../services/email.service.js";
 import emailVerificationTemplate from "../utils/templates/emailVerification.js";
 
 const EMAIL_VERIFICATION_EXPIRY_MS = 24 * 60 * 60 * 1000;
+const PASSWORD_RESET_EXPIRY_MS = 15 * 60 * 1000;
 
 const hashToken = (token) =>
   crypto.createHash("sha256").update(String(token)).digest("hex");
@@ -371,6 +372,69 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     );
 });
 
+// Forgot Password Controller
+const forgotPassword = asyncHandler(async (req, res) => {
+  const email = String(req.body?.email || "")
+    .trim()
+    .toLowerCase();
+
+  if (!email) {
+    return res.status(400).json(new apiResponse(400, {}, "Email is required"));
+  }
+
+  const genericMessage =
+    "If an account with that email exists, a password reset link has been sent.";
+
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    return res.status(200).json(new apiResponse(200, {}, genericMessage));
+  }
+
+  if (user.isActive === false) {
+    return res.status(200).json(new apiResponse(200, {}, genericMessage));
+  }
+
+  const { unHashedToken, hashedToken, tokenExpiry } =
+    user.generateTemporaryToken(PASSWORD_RESET_EXPIRY_MS);
+
+  user.forgotPasswordToken = hashedToken;
+  user.forgotPasswordExpiry = tokenExpiry;
+  await user.save({ validateBeforeSave: false });
+
+  const resetBaseUrl =
+    process.env.RESET_PASSWORD_URL ||
+    `${process.env.FRONTEND_URL || "http://localhost:3000"}/reset-password`;
+  const resetUrl = `${resetBaseUrl}?token=${unHashedToken}&email=${encodeURIComponent(user.email)}`;
+
+  const mailContent = passwordResetTemplate({
+    recipientName: user.fullName || user.username || "User",
+    resetUrl,
+    expiryMinutes: 15,
+  });
+
+  try {
+    await sendEmail({
+      email: user.email,
+      subject: mailContent.subject,
+      text: mailContent.text,
+      html: mailContent.html,
+    });
+  } catch (error) {
+    // Roll back the unused reset token if mail delivery fails
+    user.forgotPasswordToken = undefined;
+    user.forgotPasswordExpiry = undefined;
+    await user.save({ validateBeforeSave: false });
+
+    throw new apiError(
+      500,
+      "Unable to send password reset email right now. Please try again later.",
+    );
+  }
+
+  return res.status(200).json(new apiResponse(200, {}, genericMessage));
+});
+
 export {
   generateAccessAndRefreshToken,
   registerUser,
@@ -378,4 +442,5 @@ export {
   verifyEmail,
   resendVerificationEmail,
   refreshAccessToken,
+  forgotPassword,
 };
