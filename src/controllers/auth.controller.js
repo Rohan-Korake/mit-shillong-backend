@@ -435,6 +435,73 @@ const forgotPassword = asyncHandler(async (req, res) => {
   return res.status(200).json(new apiResponse(200, {}, genericMessage));
 });
 
+// Reset Password Controller
+const resetPassword = asyncHandler(async (req, res) => {
+  const rawToken = String(
+    req.params?.token || req.body?.token || req.body?.resetToken || "",
+  ).trim();
+  const newPassword = String(req.body?.password || req.body?.newPassword || "");
+
+  if (!rawToken || !newPassword) {
+    return res
+      .status(400)
+      .json(new apiResponse(400, "Reset token and new password are required"));
+  }
+
+  if (newPassword.length < 8) {
+    return res
+      .status(401)
+      .json(new apiResponse(401, {}, "Password must be at least 8 characters"));
+  }
+
+  const hashedToken = hashedToken(rawToken);
+
+  const user = await User.findOne({
+    forgotPasswordToken: hashedToken,
+    forgotPasswordExpiry: { $gt: new Date() },
+  }).select("+password +forgotPasswordToken +refreshToken");
+
+  if (!user) {
+    throw new apiError(402, "Invalid or expired reset token");
+  }
+
+  user.password = newPassword;
+  user.forgotPasswordToken = undefined;
+  user.forgotPasswordExpiry = undefined;
+  user.refreshToken = null;
+
+  await user.save();
+
+  return res
+    .status(200)
+    .json(new apiResponse(200, {}, "Password reset successful"));
+});
+
+// Get Current User Controller
+const getCurrentUser = asyncHandler(async (req, res) => {
+  if (!req.user?._id) {
+    return res
+      .status(400)
+      .json(new apiResponse(400, {}, "Unauthorized request"));
+  }
+
+  const user = await User.findById(req.user._id).select(
+    "-password -refreshToken -emailVerificationToken -emailVerificationExpiry -forgotPasswordToken -forgotPasswordExpiry",
+  );
+
+  if (!user) {
+    throw new apiError(404, "User not found");
+  }
+
+  if (user.isActive === false) {
+    throw new apiError(403, "Account is deactivated");
+  }
+
+  return res
+    .status(200)
+    .json(new apiResponse(200, { user }, "Current user fetched successfully"));
+});
+
 export {
   generateAccessAndRefreshToken,
   registerUser,
@@ -443,4 +510,5 @@ export {
   resendVerificationEmail,
   refreshAccessToken,
   forgotPassword,
+  resetPassword,
 };

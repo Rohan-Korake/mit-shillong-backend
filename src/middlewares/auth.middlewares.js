@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
-import { apiError } from "../utils/api-error.js";
+import { apiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/async-handler.js";
 
 function extractBearerToken(req) {

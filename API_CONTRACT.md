@@ -120,3 +120,40 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `400` Bad Request — Missing fields
 - `500` Internal Server Error
 </details>
+
+### `POST auth/reset-password`
+
+**Request Body:**
+
+```json
+{
+  "token": "RESET_TOKEN_FROM_EMAIL",
+  "newPassword": "NewPass123"
+}
+```
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Access token refreshed successfully
+- `400` Bad Request — Missing fields
+- `401` Password Length — Password must be at least 8 characters
+- `402` Invalid/Expired Token — Invalid or expired reset token
+- `500` Internal Server Error
+</details>
+
+### `GET auth/me`
+
+**Request Body:**
+
+`Authorization: Bearer <accessToken>`
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Current user profile returned
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated
+- `404` Not Found — User not found
+- `500` Internal Server Error — Unhandled failure
+</details>
