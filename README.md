@@ -21,3 +21,9 @@
 This repository houses the server-side application and database layer for the **Shillong University Admissions & Marketing CRM**.
 
 ---
+
+## Folder Structure
+
+<p align="center">
+  <img src="./public/images/folderStructure.png" alt="Shillong University Backend Folder Structure" width="85%" />
+</p>

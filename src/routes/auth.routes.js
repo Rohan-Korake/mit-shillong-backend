@@ -1,6 +1,5 @@
 import { Router } from "express";
 import {
-  generateAccessAndRefreshToken,
   registerUser,
   loginUser,
   verifyEmail,
@@ -35,6 +34,6 @@ router.get("/me", verifyJWT, getCurrentUser);
 router.post("/logout", verifyJWT, logoutUser);
 
 // Super Admin Routes
-router.post("/register-staf", verifyJWT, registerStaff);
+router.post("/register-staff", verifyJWT, registerStaff);
 
 export default router;
