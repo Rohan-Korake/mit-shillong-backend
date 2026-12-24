@@ -8,6 +8,7 @@ import emailVerificationTemplate from "../utils/templates/emailVerification.js";
 
 const EMAIL_VERIFICATION_EXPIRY_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_EXPIRY_MS = 15 * 60 * 1000;
+const STAFF_ACTIVATION_EXPIRY_MS = 24 * 60 * 60 * 1000;
 
 const hashToken = (token) =>
   crypto.createHash("sha256").update(String(token)).digest("hex");
@@ -531,6 +532,96 @@ const logoutUser = asyncHandler(async (req, res) => {
     .json(new apiResponse(200, {}, "Logged out successfully"));
 });
 
+// Register Staff Controller (super_admin only)
+const registerStaff = asyncHandler(async (req, res) => {
+  const fullName = String(req.body?.fullName || "").trim();
+  const email = String(req.body?.email || "")
+    .trim()
+    .toLowerCase();
+  const password = String(req.body?.password || "");
+  const role = String(req.body?.role || "").trim();
+  const department = String(req.body?.department || "").trim();
+  const programScope = Array.isArray(req.body?.programScope)
+    ? req.body.programScope.map((p) => String(p).trim()).filter(Boolean)
+    : [];
+
+  if (!fullName || !email || !password || !role) {
+    return res
+      .status(400)
+      .json(
+        new apiResponse(
+          400,
+          {},
+          "fullName, email, password, and role are required",
+        ),
+      );
+  }
+
+  if (!USER_ROLE_VALUES.includes(role)) {
+    throw new apiError(400, "Invalid staff role");
+  }
+
+  const existedUser = await User.findOne({ email }).lean();
+  if (existedUser) {
+    return res
+      .status(409)
+      .json(new apiResponse(409, {}, "Staff email already exists"));
+  }
+
+  const staff = await User.create({
+    fullName,
+    email,
+    password,
+    role,
+    department,
+    programScope,
+    isActive: true,
+    isEmailVerified: false,
+    ...(req.user?._id ? { createdBy: req.user._id } : {}),
+  });
+
+  const { unHashedToken, hashedToken, tokenExpiry } =
+    staff.generateTemporaryToken(STAFF_ACTIVATION_EXPIRY_MS);
+
+  staff.emailVerificationToken = hashedToken;
+  staff.emailVerificationTokenExpiry = tokenExpiry;
+  await staff.save({ validateBeforeSave: false });
+
+  const baseVerifyUrl =
+    process.env.VERIFY_EMAIL_URL || "http://localhost:3000/verify-email";
+  const activationUrl = `${baseVerifyUrl}?token=${encodeURIComponent(unHashedToken)}&email=${encodeURIComponent(staff.email)}`;
+
+  const mailContent = emailVerificationTemplate({
+    username: staff.fullName,
+    verificationUrl: activationUrl,
+    expiryHours: 24,
+  });
+
+  await sendEmail({
+    email: staff.email,
+    subject: mailContent.subject,
+    text: mailContent.text,
+    html: mailContent.html,
+  });
+
+  const createdStaff = await User.findById(staff._id).select(
+    "-password -refreshToken -emailVerificationToken -emailVerificationTokenExpiry -forgotPasswordToken -forgotPasswordTokenExpiry",
+  );
+
+  return res.status(201).json(
+    new apiResponse(
+      201,
+      {
+        user: createdStaff,
+        ...(process.env.NODE_ENV !== "production"
+          ? { activationTokenDev: unHashedToken }
+          : {}),
+      },
+      "Staff account created. Activation email sent.",
+    ),
+  );
+});
+
 export {
   generateAccessAndRefreshToken,
   registerUser,
@@ -542,4 +633,5 @@ export {
   resetPassword,
   getCurrentUser,
   logoutUser,
+  registerStaff,
 };

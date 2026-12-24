@@ -171,3 +171,20 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `401` Unauthorized — Missing, invalid, or expired access token
 - `500` Internal Server Error — Unhandled failure
 </details>
+
+### `POST auth/register-staf`
+
+**Request Body:**
+
+`Authorization: Bearer <accessToken>`
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` Created — Staff account created and activation email sent
+- `400` Bad Request — Missing/invalid fields, short password, or invalid role
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403`Forbidden — Caller is not super_admin or account is deactivated
+- `409`Conflict — Staff email already exists
+- `500` Internal Server Error — Unhandled failure
+</details>

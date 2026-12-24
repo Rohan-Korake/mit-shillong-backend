@@ -77,6 +77,11 @@ const userSchema = new Schema(
     forgotPasswordTokenExpiry: {
       type: Date,
     },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
   },
   {
     timestamps: true,
