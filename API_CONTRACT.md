@@ -2,7 +2,21 @@
 
 Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 
-## Authenntication Routes `(auth/)`
+---
+
+---
+
+## Route Directory
+
+| Module                | Base Path | Action                                  |
+| :-------------------- | :-------- | :-------------------------------------- |
+| Authentication Routes | `/auth`   | [View Routes →](#authentication-routes) |
+
+---
+
+---
+
+## Authentication Routes
 
 ### `POST auth/register`
 
@@ -24,6 +38,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `409` Conflict — duplicate email or username
 - `500` Internal Server Error — unhandled failure
 </details>
+
+---
 
 ### `POST auth/login`
 
@@ -48,6 +64,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `500` Internal Server Error — Unhandled failure
 </details>
 
+---
+
 ### `POST auth/verify-email`
 
 **Request Body:**
@@ -67,6 +85,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `500` Internal Server Error — Unhandled failure
 </details>
 
+---
+
 ### `POST auth/resend-email`
 
 **Request Body:**
@@ -84,6 +104,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `400` Bad Request — Missing fields
 - `503` Internal Server Error — Unhandled failure
 </details>
+
+---
 
 ### `POST auth/refresh-token`
 
@@ -103,6 +125,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `500` Internal Server Error — Refresh token secret is not configured
 </details>
 
+---
+
 ### `POST auth/forgot-password`
 
 **Request Body:**
@@ -120,6 +144,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `400` Bad Request — Missing fields
 - `500` Internal Server Error
 </details>
+
+---
 
 ### `POST auth/reset-password`
 
@@ -142,6 +168,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `500` Internal Server Error
 </details>
 
+---
+
 ### `GET auth/me`
 
 **Request Body:**
@@ -158,6 +186,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `500` Internal Server Error — Unhandled failure
 </details>
 
+---
+
 ### `POST auth/logout`
 
 **Request Body:**
@@ -171,6 +201,8 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `401` Unauthorized — Missing, invalid, or expired access token
 - `500` Internal Server Error — Unhandled failure
 </details>
+
+---
 
 ### `POST auth/register-staf`
 
@@ -188,3 +220,7 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `409`Conflict — Staff email already exists
 - `500` Internal Server Error — Unhandled failure
 </details>
+
+---
+
+---
