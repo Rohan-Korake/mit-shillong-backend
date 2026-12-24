@@ -502,6 +502,35 @@ const getCurrentUser = asyncHandler(async (req, res) => {
     .json(new apiResponse(200, { user }, "Current user fetched successfully"));
 });
 
+// Logout User Controller
+const logoutUser = asyncHandler(async (req, res) => {
+  if (!req.user?._id) {
+    return res
+      .status(401)
+      .json(new apiResponse(401, {}, "Unauthorized request"));
+  }
+
+  await User.findByIdAndUpdate(req.user._id, {
+    $set: { refreshToken: null },
+  });
+
+  const isProd = process.env.NODE_ENV === "production";
+  const baseCookieOptions = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: "lax",
+  };
+
+  return res
+    .status(200)
+    .clearCookie("accessToken", baseCookieOptions)
+    .clearCookie("refreshToken", {
+      ...baseCookieOptions,
+      path: "/api/v1/auth/refresh",
+    })
+    .json(new apiResponse(200, {}, "Logged out successfully"));
+});
+
 export {
   generateAccessAndRefreshToken,
   registerUser,
@@ -511,4 +540,6 @@ export {
   refreshAccessToken,
   forgotPassword,
   resetPassword,
+  getCurrentUser,
+  logoutUser,
 };

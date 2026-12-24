@@ -157,3 +157,17 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `404` Not Found — User not found
 - `500` Internal Server Error — Unhandled failure
 </details>
+
+### `POST auth/logout`
+
+**Request Body:**
+
+`Authorization: Bearer <accessToken>`
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Logged out successfully (refresh token revoked & cookies cleared)
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `500` Internal Server Error — Unhandled failure
+</details>
