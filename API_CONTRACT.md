@@ -262,7 +262,7 @@
 
 ### `GET leads/`
 
-`Authorization: Bearer <accessToken>`
+**Query Params (optional):** `?page=1&limit=20`
 
 <details>
 <summary>Status codes & example response</summary>
@@ -274,3 +274,35 @@
 </details>
 
 ---
+
+### `GET leads/search`
+
+**Query Params (all optional):**
+`?q=testlead&stage=new&source=google_ads&programInterested=B.Tech&campaignId=676a1f2c9b1e4d0012a34567&assignedCounsellor=676a1f2c9b1e4d0012a34568&isLocked=false&nextFollowUpFrom=2026-12-01T00:00:00.000Z&nextFollowUpTo=2026-12-31T23:59:59.999Z&page=1&limit=20`
+
+<details>
+<summary>Status codes & example response</summary>
+
+- `200` OK — Leads search completed successfully
+- `400` Bad Request — Invalid query filter (e.g., invalid date)
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated or lacks required role
+- `500` Internal Server Error — Unhandled failure
+</details>
+
+---
+
+### `GET leads/:id`
+
+**Path Params:** `:id`
+
+<details>
+<summary>Status codes & example response</summary>
+
+- `200` OK — Lead retrieved successfully
+- `400` Bad Request — Invalid lead ID format
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated or counsellor lacks access to this lead
+- `404` Not Found — Lead not found
+- `500` Internal Server Error — Unhandled failure
+</details>
