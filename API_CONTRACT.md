@@ -1,6 +1,8 @@
 # Frontend API Contract (v1)
 
-Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
+**Base URL:** `http://localhost:5000/api/v1`
+
+**Headers:** `Authorization: Bearer <accessToken>`
 
 ---
 
@@ -8,9 +10,10 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 
 ## Route Directory
 
-| Module                | Base Path | Action                                  |
-| :-------------------- | :-------- | :-------------------------------------- |
-| Authentication Routes | `/auth`   | [View Routes →](#authentication-routes) |
+| Module                 | Base Path | Action                                   |
+| :--------------------- | :-------- | :--------------------------------------- |
+| Authentication Routes  | `/auth`   | [View Routes →](#authentication-routes)  |
+| Lead Management Routes | `/leads`  | [View Routes →](#lead-management-routes) |
 
 ---
 
@@ -216,11 +219,58 @@ Base URL: `http://localhost:5000/api/v1` Auth: `Authorization: Bearer <token>`
 - `200` Created — Staff account created and activation email sent
 - `400` Bad Request — Missing/invalid fields, short password, or invalid role
 - `401` Unauthorized — Missing, invalid, or expired access token
-- `403`Forbidden — Caller is not super_admin or account is deactivated
-- `409`Conflict — Staff email already exists
+- `403` Forbidden — Caller is not super_admin or account is deactivated
+- `409` Conflict — Staff email already exists
 - `500` Internal Server Error — Unhandled failure
 </details>
 
 ---
+
+---
+
+## Lead Management Routes
+
+### `POST leads/`
+
+**Request Body:**
+
+```json
+{
+  "fullName": "Lead Tester",
+  "email": "testlead@example.com",
+  "phone": "+919000000001",
+  "programInterested": "B.Tech CSE",
+  "source": "google_ads",
+  "campaignId": "676a1f2c9b1e4d0012a34567",
+  "assignedCounsellor": "676a1f2c9b1e4d0012a34568",
+  "nextFollowUpAt": "2026-12-28T10:30:00.000Z",
+  "notes": "Test lead note"
+}
+```
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` Created — Lead created successfully
+- `400` Bad Request — Missing or invalid required fields
+- `403` Forbidden — Caller lacks required role
+- `409` Conflict — Duplicate lead for the same email and program
+- `500` Internal Server Error — Unhandled failure
+</details>
+
+---
+
+### `GET leads/`
+
+`Authorization: Bearer <accessToken>`
+
+<details>
+<summary>Status codes & example response</summary>
+
+- `200` OK — Leads retrieved successfully
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated
+- `500` Internal Server Error — Unhandled failure
+</details>
 
 ---
