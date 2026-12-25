@@ -207,11 +207,20 @@
 
 ---
 
-### `POST auth/register-staf`
+### `POST auth/register-staff`
 
 **Request Body:**
 
-`Authorization: Bearer <accessToken>`
+```json
+{
+  "fullName": "Staff Tester",
+  "email": "staff@example.com",
+  "password": "StrongPassword@123",
+  "role": "counsellor",
+  "department": "Admissions",
+  "programScope": ["B.Tech CSE", "BCA"]
+}
+```
 
 <details>
 <summary>Status codes & example error response</summary>
@@ -251,7 +260,7 @@
 <details>
 <summary>Status codes & example error response</summary>
 
-- `200` Created — Lead created successfully
+- `201` Created — Lead created successfully
 - `400` Bad Request — Missing or invalid required fields
 - `403` Forbidden — Caller lacks required role
 - `409` Conflict — Duplicate lead for the same email and program

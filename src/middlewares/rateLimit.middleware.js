@@ -39,3 +39,17 @@ export const authActionLimiter = createLimiter({
   max: 10,
   message: "Too many authentication requests. Please try again shortly.",
 });
+
+// Generous read limiter for list, search, history, and follow-up views
+export const leadReadLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  message: "Too many lead read requests. Please slow down.",
+});
+
+// Tighter write limiter for create, update, delete, and stage mutations
+export const leadWriteLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  message: "Too many lead update requests. Please try again shortly.",
+});
