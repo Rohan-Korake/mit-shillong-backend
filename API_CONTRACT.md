@@ -306,3 +306,125 @@
 - `404` Not Found — Lead not found
 - `500` Internal Server Error — Unhandled failure
 </details>
+
+---
+
+### `PUT leads/:id`
+
+**Path Params:** `:id`
+
+```json
+{
+  "fullName": "Lead Tester Updated",
+  "email": "testlead@example.com",
+  "phone": "+919000000002",
+  "programInterested": "B.Tech CSE",
+  "source": "walk_in",
+  "campaignId": "676a1f2c9b1e4d0012a34567",
+  "assignedCounsellor": "676a1f2c9b1e4d0012a34568",
+  "lastContactedAt": "2026-12-25T12:41:00.000Z",
+  "nextFollowUpAt": "2026-12-30T15:00:00.000Z",
+  "notes": "Updated test lead note"
+}
+```
+
+<details>
+<summary>Status codes & example response</summary>
+
+- `200` OK — Lead updated successfully
+- `400` Bad Request — Invalid lead ID format or empty required fields
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated or caller lacks access to this lead
+- `404` Not Found — Lead not found
+- `409` Conflict — Another lead with this email and program already exists
+- `423` Locked — Lead is locked and cannot be modified
+- `500` Internal Server Error — Unhandled failure
+</details>
+
+---
+
+### `DELETE leads/:id`
+
+**Path Params:** `:id`
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Lead deleted successfully
+- `400` Bad Request — Invalid lead ID format
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated or caller lacks delete permission
+- `404` Not Found — Lead not found
+- `423` Locked — Lead is locked and cannot be deleted
+- `500` Internal Server Error — Unhandled failure
+
+</details>
+
+---
+
+### `PATCH leads/:id/stage`
+
+**Path Params:** `:id`
+
+**Request Body:**
+
+```json
+{
+  "stage": "contacted",
+  "remarks": "Spoke with lead over phone",
+  "rejectionReason": ""
+}
+```
+
+<details>
+<summary>Status codes & example error response</summary>
+
+- `200` OK — Lead stage updated and history entry recorded
+- `400` Bad Request — Invalid lead ID, invalid stage, or missing rejectionReason when rejecting
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated or caller lacks access to this lead
+- `404` Not Found — Lead not found
+- `409` Conflict — Lead is already in the requested stage
+- `423` Locked — Lead is locked and its stage cannot be modified
+- `500` Internal Server Error — Unhandled failure
+</details>
+
+---
+
+### `GET leads/:id/history`
+
+**Path Params:** `:id`
+
+**Query Params (optional):** `?page=1&limit=20`
+
+<details>
+<summary>Status codes & example response</summary>
+
+- `200` OK — Lead stage history retrieved successfully
+- `400` Bad Request — Invalid lead ID format
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated or caller lacks access to this lead
+- `404` Not Found — Lead not found
+- `500` Internal Server Error — Unhandled failure
+</details>
+
+---
+
+### `GET leads/:id/follow-ups`
+
+**Path Params:** `:id`
+
+**Query Params (optional):** `?status=pending&page=1&limit=20`
+
+<details>
+<summary>Status codes & example response</summary>
+
+- `200` OK — Lead follow-ups retrieved successfully
+- `400` Bad Request — Invalid lead ID format
+- `401` Unauthorized — Missing, invalid, or expired access token
+- `403` Forbidden — Account is deactivated or caller lacks access to this lead
+- `404` Not Found — Lead not found
+- `500` Internal Server Error — Unhandled failure
+</details>
+
+---
