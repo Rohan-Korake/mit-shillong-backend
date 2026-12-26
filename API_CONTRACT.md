@@ -27,7 +27,7 @@
 
 ```json
 {
-  "username": "testuser",
+  "fullName": "test user",
   "email": "testuser@example.com",
   "password": "TestPass123"
 }
@@ -75,7 +75,7 @@
 
 ```json
 {
-  "verificationToken:": "EMAIL_VERIFICATION_TOKEN"
+  "token  :": "EMAIL_VERIFICATION_TOKEN"
 }
 ```
 
@@ -112,7 +112,9 @@
 
 ### `POST auth/refresh-token`
 
-**Request Body:**
+**Headers:** `Content-Type: application/json`
+
+**Request Body:** _(optional if `refreshToken` cookie is sent)_
 
 ```json
 {

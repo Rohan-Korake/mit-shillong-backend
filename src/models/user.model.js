@@ -2,7 +2,7 @@ import mongoose, { Schema } from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import { USER_ROLE_VALUES } from "../config/contant.js";
+import { USER_ROLE_VALUES, USER_ROLES } from "../config/contant.js";
 
 // Create User Schema
 const userSchema = new Schema(
@@ -67,14 +67,14 @@ const userSchema = new Schema(
       type: String,
       select: false,
     },
-    emailVerificationTokenExpiry: {
+    emailVerificationExpiry: {
       type: Date,
     },
     forgotPasswordToken: {
       type: String,
       select: false,
     },
-    forgotPasswordTokenExpiry: {
+    forgotPasswordExpiry: {
       type: Date,
     },
     createdBy: {

@@ -1,4 +1,4 @@
-import { apiError } from "../utils/api-error.js";
+import { apiError } from "../utils/apiError.js";
 
 export const authorizeRoles =
   (...allowedRoles) =>

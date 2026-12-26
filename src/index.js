@@ -8,10 +8,10 @@ dotenv.config({
 
 const port = process.env.PORT || 5500;
 
-connectDB
+connectDB()
   .then(() => {
     app.listen(port, () => {
-      console.log(`Liistening Port ${port}`);
+      console.log(`Listening Port ${port} ..... `);
     });
   })
   .catch((err) => {

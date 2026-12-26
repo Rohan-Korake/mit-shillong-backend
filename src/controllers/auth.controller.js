@@ -1,10 +1,13 @@
 import crypto from "crypto";
 import { User } from "../models/user.model.js";
 import { apiError } from "../utils/apiError.js";
-import { apiResponse } from "../utils/api-response.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
+import apiResponse from "../utils/api-response.js";
+import { asyncHandler } from "../utils/async-handler.js";
 import { sendEmail } from "../services/email.service.js";
 import emailVerificationTemplate from "../utils/templates/emailVerification.js";
+import jwt from "jsonwebtoken";
+import passwordResetTemplate from "../utils/templates/passwordReset.js";
+import { USER_ROLE_VALUES } from "../config/contant.js";
 
 const EMAIL_VERIFICATION_EXPIRY_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_EXPIRY_MS = 15 * 60 * 1000;
@@ -45,34 +48,34 @@ const registerUser = asyncHandler(async (req, res) => {
   const email = String(req.body.email || "")
     .trim()
     .toLowerCase();
-  const username = String(req.body.username || "")
+  const fullName = String(req.body.fullName || "")
     .trim()
     .toLowerCase();
   const password = String(req.body.password || "");
 
-  if (!email || !username || !password) {
+  if (!email || !fullName || !password) {
     return res
       .status(400)
       .json(
-        new apiResponse(400, {}, "Email, username, and password are required"),
+        new apiResponse(400, {}, "Email, fullName, and password are required"),
       );
   }
 
   const existedUser = await User.findOne({
-    $or: [{ email }, { username }],
+    $or: [{ email }, { fullName }],
   }).lean();
 
   if (existedUser) {
     return res
       .status(409)
       .json(
-        new apiResponse(409, {}, "User with email or username already exists"),
+        new apiResponse(409, {}, "User with email or fullName already exists"),
       );
   }
 
   const user = await User.create({
     email,
-    username,
+    fullName,
     password,
     isEmailVerified: false,
   });
@@ -114,11 +117,11 @@ const registerUser = asyncHandler(async (req, res) => {
 });
 
 // Login User Controller
-const loginUser = asyncHandler(async (rer, res) => {
-  const email = String(req.body.email || "")
+const loginUser = asyncHandler(async (req, res) => {
+  const email = String(req.body?.email || "")
     .trim()
     .toLowerCase();
-  const password = String(req.body.password || "");
+  const password = String(req.body?.password || "");
 
   if (!email || !password) {
     return res
@@ -133,13 +136,12 @@ const loginUser = asyncHandler(async (rer, res) => {
       .json(new apiResponse(401, {}, "Invalid credentials"));
   }
 
-  if (user.isActive == false) {
+  if (!user.isActive) {
     return res
       .status(403)
       .json(new apiResponse(403, {}, "Account is deactivated"));
   }
 
-  // Check Password is valid or not
   const isPasswordValid = await user.isPasswordCorrect(password);
   if (!isPasswordValid) {
     return res
@@ -147,14 +149,14 @@ const loginUser = asyncHandler(async (rer, res) => {
       .json(new apiResponse(401, {}, "Invalid credentials"));
   }
 
-  if (user.isActive == false) {
+  if (!user.isEmailVerified) {
     return res
       .status(403)
       .json(
         new apiResponse(
           403,
-          { requiresEmailVerification: true },
-          "Email not verified. Check your inbox or request a new verification link.",
+          { requiresEmailVerification: true, email: user.email },
+          "Please verify your email address before signing in.",
         ),
       );
   }
@@ -162,11 +164,12 @@ const loginUser = asyncHandler(async (rer, res) => {
   const accessToken = user.generateAccessToken();
   const refreshToken = user.generateRefreshToken();
 
+  // Persist SHA-256 hash only; raw JWT stays in HttpOnly cookie
   user.refreshToken = hashToken(refreshToken);
   await user.save({ validateBeforeSave: false });
 
   const loggedInUser = await User.findById(user._id).select(
-    "-password -refreshToken -emailVerificationToken -emailVerificationTokenExpiry -forgotPasswordToken -forgotPasswordTokenExpiry",
+    "-password -refreshToken -emailVerificationToken -emailVerificationExpiry -forgotPasswordToken -forgotPasswordExpiry",
   );
 
   const isProd = process.env.NODE_ENV === "production";
@@ -184,7 +187,7 @@ const loginUser = asyncHandler(async (rer, res) => {
     })
     .cookie("refreshToken", refreshToken, {
       ...cookieBase,
-      path: "/api/v1/auth/refresh",
+      path: "/api/v1/auth/refresh-token",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     })
     .json(new apiResponse(200, { user: loggedInUser }, "Login successful"));
@@ -192,9 +195,7 @@ const loginUser = asyncHandler(async (rer, res) => {
 
 // Verify Email Controller
 const verifyEmail = asyncHandler(async (req, res) => {
-  const rawToken = String(
-    req.body?.verificationToken || req.body?.token || req.query?.token || "",
-  ).trim();
+  const rawToken = String(req.body?.token || req.query?.token || "").trim();
 
   if (!rawToken) {
     return res
@@ -254,14 +255,14 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
     user.generateTemporaryToken(EMAIL_VERIFICATION_EXPIRY_MS);
 
   user.emailVerificationToken = hashedToken;
-  user.emailVerificationTokenExpiry = tokenExpiry;
+  user.emailVerificationExpiry = tokenExpiry;
   await user.save({ validateBeforeSave: false });
 
   const baseVerifyUrl = String(process.env.VERIFY_EMAIL_URL || "").trim();
   const verificationUrl = `${baseVerifyUrl}?token=${encodeURIComponent(unHashedToken)}&email=${encodeURIComponent(user.email)}`;
 
   const mailContent = emailVerificationTemplate({
-    recipientName: user.username,
+    recipientName: user.fullName,
     verificationUrl,
     expiryHours: 24,
   });
@@ -299,16 +300,12 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     req.cookies?.refreshToken || req.body?.refreshToken;
 
   if (!incomingRefreshToken) {
-    return res
-      .status(401)
-      .json(new apiResponse(401, {}, "Refresh token is required"));
+    throw new apiError(401, "Refresh token is required");
   }
 
   const secret = process.env.REFRESH_TOKEN_SECRET;
   if (!secret) {
-    return res
-      .status(500)
-      .json(new apiResponse(500, {}, "Refresh token secret is not configured"));
+    throw new apiError(500, "Refresh token secret is not configured");
   }
 
   let decodedToken;
@@ -320,18 +317,17 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     }
     throw new apiError(401, "Invalid refresh token");
   }
-  // Fetch user and explicitly include refreshToken in case schema uses select: false
+
   const user = await User.findById(decodedToken?._id).select("+refreshToken");
   if (!user) {
     throw new apiError(401, "Invalid refresh token");
   }
 
-  // Block deactivated accounts from rotating sessions
-  if (user.isActive === false) {
+  if (!user.isActive) {
     throw new apiError(403, "Account is deactivated");
   }
 
-  // Reject reused, rotated, or logged-out refresh tokens (constant-time comparison)
+  // Constant-time comparison against stored SHA-256 refresh token hash
   const incomingHash = hashToken(incomingRefreshToken);
   const storedHash = String(user.refreshToken || "");
   const isTokenValid =
@@ -342,7 +338,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     throw new apiError(401, "Refresh token has been revoked");
   }
 
-  // Rotate both tokens and persist the new SHA-256 refreshToken hash in DB
+  // Rotates both tokens and persists the new SHA-256 refreshToken hash
   const { accessToken, refreshToken: newRefreshToken } =
     await generateAccessAndRefreshToken(user._id);
 
@@ -361,7 +357,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     })
     .cookie("refreshToken", newRefreshToken, {
       ...baseCookieOptions,
-      path: "/api/v1/auth/refresh",
+      path: "/api/v1/auth/refresh-token",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     })
     .json(
@@ -405,7 +401,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
 
   const resetBaseUrl =
     process.env.RESET_PASSWORD_URL ||
-    `${process.env.FRONTEND_URL || "http://localhost:3000"}/reset-password`;
+    `${process.env.FRONTEND_URL || "http://localhost:4000"}/reset-password`;
   const resetUrl = `${resetBaseUrl}?token=${unHashedToken}&email=${encodeURIComponent(user.email)}`;
 
   const mailContent = passwordResetTemplate({
@@ -444,26 +440,22 @@ const resetPassword = asyncHandler(async (req, res) => {
   const newPassword = String(req.body?.password || req.body?.newPassword || "");
 
   if (!rawToken || !newPassword) {
-    return res
-      .status(400)
-      .json(new apiResponse(400, "Reset token and new password are required"));
+    throw new apiError(400, "Reset token and new password are required");
   }
 
   if (newPassword.length < 8) {
-    return res
-      .status(401)
-      .json(new apiResponse(401, {}, "Password must be at least 8 characters"));
+    throw new apiError(400, "Password must be at least 8 characters");
   }
 
-  const hashedToken = hashedToken(rawToken);
+  const tokenHash = hashToken(rawToken);
 
   const user = await User.findOne({
-    forgotPasswordToken: hashedToken,
+    forgotPasswordToken: tokenHash,
     forgotPasswordExpiry: { $gt: new Date() },
   }).select("+password +forgotPasswordToken +refreshToken");
 
   if (!user) {
-    throw new apiError(402, "Invalid or expired reset token");
+    throw new apiError(400, "Invalid or expired reset token");
   }
 
   user.password = newPassword;
@@ -471,7 +463,7 @@ const resetPassword = asyncHandler(async (req, res) => {
   user.forgotPasswordExpiry = undefined;
   user.refreshToken = null;
 
-  await user.save();
+  await user.save({ validateBeforeSave: false });
 
   return res
     .status(200)
@@ -527,7 +519,7 @@ const logoutUser = asyncHandler(async (req, res) => {
     .clearCookie("accessToken", baseCookieOptions)
     .clearCookie("refreshToken", {
       ...baseCookieOptions,
-      path: "/api/v1/auth/refresh",
+      path: "/api/v1/auth/refresh-token",
     })
     .json(new apiResponse(200, {}, "Logged out successfully"));
 });

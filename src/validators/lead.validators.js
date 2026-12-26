@@ -1,5 +1,5 @@
 import { body, param, query } from "express-validator";
-import { LEAD_STAGE_VALUES, LEAD_SOURCE_VALUES } from "../config/constants.js";
+import { LEAD_STAGE_VALUES, LEAD_SOURCE_VALUES } from "../config/contant.js";
 
 // Mongo DB Id Validator
 const mongoIdParam = (name = "id") =>

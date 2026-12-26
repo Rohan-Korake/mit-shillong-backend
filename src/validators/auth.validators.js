@@ -1,5 +1,5 @@
 import { body, param, query, oneOf } from "express-validator";
-import { USER_ROLE_VALUES } from "../config/constants.js";
+import { USER_ROLE_VALUES } from "../config/contant.js";
 
 const emailField = (field = "email") =>
   body(field)
@@ -22,8 +22,8 @@ export const registerValidator = () => [
     .trim()
     .notEmpty()
     .withMessage("fullName is required")
-    .isLength({ max: 120 })
-    .withMessage("fullName must be 120 characters or fewer"),
+    .isLength({ min: 2, max: 120 })
+    .withMessage("fullName must be between 2 and 120 characters"),
   emailField("email"),
   strongPasswordField("password", "Password"),
   body("role")

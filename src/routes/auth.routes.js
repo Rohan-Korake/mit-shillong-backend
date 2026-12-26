@@ -3,13 +3,13 @@ import {
   registerUser,
   loginUser,
   verifyEmail,
-  resendVerificationEmail,
   refreshAccessToken,
   forgotPassword,
   resetPassword,
   getCurrentUser,
   logoutUser,
   registerStaff,
+  resendVerificationEmail,
 } from "../controllers/auth.controller.js";
 import { verifyJWT } from "../middlewares/auth.middlewares.js";
 import {
@@ -18,7 +18,7 @@ import {
   emailActionLimiter,
 } from "../middlewares/rateLimit.middleware.js";
 import { authorizeRoles } from "../middlewares/rbac.middleware.js";
-import { validate } from "../middlewares/validate.middleware.js";
+
 import {
   forgotPasswordValidator,
   loginValidator,
@@ -29,6 +29,7 @@ import {
   resetPasswordValidator,
   verifyEmailValidator,
 } from "../validators/auth.validators.js";
+import { validate } from "../middlewares/validate.middleware.js";
 
 const router = Router();
 

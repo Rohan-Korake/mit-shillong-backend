@@ -1,6 +1,6 @@
 import { Lead } from "../models/Lead.model.js";
-import { apiError } from "../utils/api-error.js";
-import { apiResponse } from "../utils/api-response.js";
+import { apiError } from "../utils/apiError.js";
+import apiResponse from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
 
 // Create Lead Controller

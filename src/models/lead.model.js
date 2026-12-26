@@ -1,5 +1,9 @@
 import mongoose, { Schema } from "mongoose";
-import { LEAD_SOURCE_VALUES } from "../config/contant.js";
+import {
+  LEAD_SOURCE_VALUES,
+  LEAD_SOURCES,
+  LEAD_STAGES,
+} from "../config/contant.js";
 
 // Create Lead Schema
 const leadSchema = new Schema(

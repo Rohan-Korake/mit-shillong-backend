@@ -8,11 +8,10 @@ import {
   deleteLead,
   updateLeadStage,
   getLeadHistory,
-  getLeadFollowUps,o
+  getLeadFollowUps,
 } from "../controllers/lead.controller.js";
 import { verifyJWT } from "../middlewares/auth.middlewares.js";
 import { authorizeRoles } from "../middlewares/rbac.middleware.js";
-import { validate } from "../middlewares/validate.middleware.js";
 import {
   leadReadLimiter,
   leadWriteLimiter,
@@ -27,6 +26,7 @@ import {
   updateLeadStageValidator,
   updateLeadValidator,
 } from "../validators/lead.validators.js";
+import { validate } from "../middlewares/validate.middleware.js";
 
 const router = Router();
 

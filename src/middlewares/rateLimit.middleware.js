@@ -1,5 +1,5 @@
 import rateLimit from "express-rate-limit";
-import { apiResponse } from "../utils/api-response.js";
+import apiResponse from "../utils/api-response.js";
 
 function createLimiter({
   windowMs,

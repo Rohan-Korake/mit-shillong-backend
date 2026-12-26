@@ -1,13 +1,13 @@
 import authRoutes from "./routes/auth.routes.js";
-import campaignsRoutes from "./routes/campaigns.routes.js";
 import leadsRoutes from "./routes/leads.routes.js";
-import applicationsRoutes from "./routes/applications.routes.js";
-import documentsRoutes from "./routes/documents.routes.js";
-import feesRoutes from "./routes/fees.routes.js";
-import registrationsRoutes from "./routes/registrations.routes.js";
-import handoversRoutes from "./routes/handovers.routes.js";
-import reportsRoutes from "./routes/reports.routes.js";
-import auditlogsRoutes from "./routes/audit.routes.js";
+// import campaignsRoutes from "./routes/campaigns.routes.js";
+// import applicationsRoutes from "./routes/applications.routes.js";
+// import documentsRoutes from "./routes/documents.routes.js";
+// import feesRoutes from "./routes/fees.routes.js";
+// import registrationsRoutes from "./routes/registrations.routes.js";
+// import handoversRoutes from "./routes/handovers.routes.js";
+// import reportsRoutes from "./routes/reports.routes.js";
+// import auditlogsRoutes from "./routes/audit.routes.js";
 import healthcheckRoute from "./routes/healthcheck.routes.js";
 import apiResponse from "./utils/api-response.js";
 import express from "express";
@@ -38,15 +38,15 @@ app.use(cookieParser());
 
 // Mount Base Routes
 app.use("/api/v1/auth", authRoutes);
-app.use("/api/v1/campaigns", campaignsRoutes);
 app.use("/api/v1/leads", leadsRoutes);
-app.use("/api/v1/applications", applicationsRoutes);
-app.use("/api/v1/documents", documentsRoutes);
-app.use("/api/v1/fees", feesRoutes);
-app.use("/api/v1/registrations", registrationsRoutes);
-app.use("/api/v1/handovers", handoversRoutes);
-app.use("/api/v1/audit-logs", auditlogsRoutes);
-app.use("/api/v1/reports", reportsRoutes);
+// app.use("/api/v1/campaigns", campaignsRoutes);
+// app.use("/api/v1/applications", applicationsRoutes);
+// app.use("/api/v1/documents", documentsRoutes);
+// app.use("/api/v1/fees", feesRoutes);
+// app.use("/api/v1/registrations", registrationsRoutes);
+// app.use("/api/v1/handovers", handoversRoutes);
+// app.use("/api/v1/audit-logs", auditlogsRoutes);
+// app.use("/api/v1/reports", reportsRoutes);
 
 // Mount health check route
 app.use("/healthcheck", healthcheckRoute);
